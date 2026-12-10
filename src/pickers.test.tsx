@@ -1,0 +1,86 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
+import { DateInput, DateRangeInput, DateRangePicker, RESTORE_VALUE, type DateRange } from "./index";
+
+afterEach(cleanup);
+
+const day = (n: number) => screen.getAllByRole("button", { name: String(n) }).find((b) => !b.className.includes("text-black/20"))!;
+const hidden = (container: HTMLElement, name: string) => container.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+
+function Controlled({ initial, ...props }: { initial: DateRange; openStart?: boolean; openEnd?: boolean }) {
+  const [value, setValue] = useState(initial);
+  return <DateRangePicker value={value} onChange={setValue} openMonth="2026-03" {...props} />;
+}
+
+describe("DateRangePicker", () => {
+  it("picks a start, then an end, in one field", () => {
+    render(<Controlled initial={{ from: "", to: "" }} />);
+    fireEvent.click(screen.getByRole("button", { name: /Select dates/ }));
+    fireEvent.click(day(5));
+    fireEvent.click(day(12));
+    expect(screen.getByRole("button", { name: /05\/03\/2026 – 12\/03\/2026/ })).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("swaps the ends when the second day is earlier", () => {
+    render(<Controlled initial={{ from: "", to: "" }} />);
+    fireEvent.click(screen.getByRole("button", { name: /Select dates/ }));
+    fireEvent.click(day(20));
+    fireEvent.click(day(3));
+    expect(screen.getByRole("button", { name: /03\/03\/2026 – 20\/03\/2026/ })).toBeTruthy();
+  });
+
+  it("leaves the end open with No end, and the start open with No start", () => {
+    render(<Controlled initial={{ from: "", to: "" }} openStart openEnd />);
+    fireEvent.click(screen.getByRole("button", { name: /Select dates/ }));
+    fireEvent.click(day(5));
+    fireEvent.click(screen.getByRole("button", { name: "No end" }));
+    expect(screen.getByRole("button", { name: /05\/03\/2026 – No end/ })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /05\/03\/2026/ }));
+    fireEvent.click(screen.getByRole("button", { name: "No start" }));
+    fireEvent.click(day(9));
+    expect(screen.getByRole("button", { name: /No start – 09\/03\/2026/ })).toBeTruthy();
+  });
+
+  it("offers no open ends unless allowed, and closing half-way changes nothing", () => {
+    const onChange = vi.fn();
+    render(<DateRangePicker value={{ from: "2026-03-02", to: "2026-03-04" }} onChange={onChange} />);
+    fireEvent.click(screen.getByRole("button", { name: /02\/03\/2026 – 04\/03\/2026/ }));
+    expect(screen.queryByRole("button", { name: "No start" })).toBeNull();
+    fireEvent.click(day(10));
+    expect(screen.queryByRole("button", { name: "No end" })).toBeNull();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("DateRangeInput", () => {
+  it("posts both ends under their names, and puts restored values back", () => {
+    const { container } = render(<DateRangeInput fromName="validFrom" toName="validTo" defaultFrom="2026-03-02" defaultTo="" openMonth="2026-03" />);
+    expect(hidden(container, "validFrom").value).toBe("2026-03-02");
+    expect(hidden(container, "validTo").value).toBe("");
+    act(() => {
+      hidden(container, "validTo").dispatchEvent(new CustomEvent(RESTORE_VALUE, { detail: "2026-03-30" }));
+    });
+    expect(hidden(container, "validTo").value).toBe("2026-03-30");
+  });
+
+  it("a required start stops the form while empty", () => {
+    const { container } = render(<DateRangeInput fromName="f" toName="t" requireStart />);
+    expect(hidden(container, "f").required).toBe(true);
+    expect(hidden(container, "f").checkValidity()).toBe(false);
+    expect(hidden(container, "t").type).toBe("hidden");
+  });
+});
+
+describe("DateInput", () => {
+  it("still posts its date and hides Today when today can't be picked", () => {
+    const { container } = render(<DateInput name="d" defaultValue="2026-03-05" min="2999-01-01" />);
+    expect(hidden(container, "d").value).toBe("2026-03-05");
+    fireEvent.click(screen.getByRole("button", { name: /05\/03\/2026/ }));
+    expect(screen.queryByRole("button", { name: "Today" })).toBeNull();
+  });
+});

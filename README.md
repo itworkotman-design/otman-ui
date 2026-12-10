@@ -7,13 +7,18 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
 
 - `DatePicker`: a controlled date picker (`value` / `onChange`, `"YYYY-MM-DD"`), a replacement for `<input type="date">`.
 - `DateInput`: the same picker inside a plain server-action form (`name`, `defaultValue`, `required`).
+- `DateRangePicker`: **a start and an end date in one field** (`value` / `onChange`, `{ from, to }`). Click the start,
+  then the end. `openStart` / `openEnd` allow "No start" / "No end", and `clearable` allows "Clear". Never use two date
+  fields for a range.
+- `DateRangeInput`: the range picker inside a plain form (`fromName`, `toName`, `defaultFrom`, `defaultTo`,
+  `requireStart`, `requireEnd`).
 - `CalendarDayGrid` and the date helpers in `calendar.ts` (`parseIsoDate`, `toIsoDate`, …).
 
 ## Install in an Otman app
 
 1. Install a pinned version:
    ```
-   npm install github:itworkotman-design/otman-ui#v0.1.1
+   npm install github:itworkotman-design/otman-ui#v0.2.0
    ```
 2. `next.config.ts`: compile it like the app's own code:
    ```ts
@@ -29,6 +34,6 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
 ## Changing a component
 
 1. Change it here, bump `version` in `package.json`, commit, and tag: `git tag v0.1.1 && git push --follow-tags`.
-2. In each Otman repo: `npm install github:itworkotman-design/otman-ui#v0.1.1`, check the app, and commit the lockfile.
+2. In each Otman repo: `npm install github:itworkotman-design/otman-ui#v0.2.0`, check the app, and commit the lockfile.
 
 Each repo stays on its version until it's updated, so a change can't break a live app untested.
