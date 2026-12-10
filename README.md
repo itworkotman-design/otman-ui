@@ -30,7 +30,7 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
 
 1. Install a pinned version:
    ```
-   npm install github:itworkotman-design/otman-ui#v0.5.0
+   npm install github:itworkotman-design/otman-ui#v0.6.0
    ```
 2. `next.config.ts`: compile it like the app's own code:
    ```ts
@@ -47,6 +47,7 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
 
 1. Change it here, run `npm test` and `npm run typecheck`, bump `version` in `package.json`, commit, tag
    (`git tag v<version>`), and push the commit and the tag.
-2. Then in each Otman repo: `npm install github:itworkotman-design/otman-ui#v<version>` and check the app.
+2. Then in each Otman repo: `npm install github:itworkotman-design/otman-ui#v<version>`, **restart `next dev`** (it doesn't watch
+   `node_modules`, so a running dev server keeps the old styles), and check the app.
 
 Each repo stays on its version until it's updated, so a change can't break a live app untested.

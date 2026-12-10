@@ -137,3 +137,40 @@ describe("days that can't be picked", () => {
     expect(holiday.title).toBe("Rød dag");
   });
 });
+
+describe("month navigation and footer", () => {
+  it("can't go back before min's month or past max's, and opens on min's month when nothing is picked", () => {
+    render(<DateInput name="d" min="2999-03-10" max="2999-04-20" />);
+    fireEvent.click(screen.getByRole("button", { name: /Select date/ }));
+    expect(screen.getByText("March 2999")).toBeTruthy();
+    const previous = screen.getByRole("button", { name: "Previous" }) as HTMLButtonElement;
+    const next = screen.getByRole("button", { name: "Next" }) as HTMLButtonElement;
+    expect(previous.disabled).toBe(true);
+    expect(previous.className).toContain("disabled:cursor-default!");
+    fireEvent.click(next);
+    expect(screen.getByText("April 2999")).toBeTruthy();
+    expect(next.disabled).toBe(true);
+    expect(previous.disabled).toBe(false);
+  });
+
+  it("the range picker stops at min too", () => {
+    render(<DateRangeInput fromName="f" toName="t" min="2999-03-10" />);
+    fireEvent.click(screen.getByRole("button", { name: /Select dates/ }));
+    expect((screen.getByRole("button", { name: "Previous" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("draws no footer line when the footer would be empty", () => {
+    render(<DateInput name="d" openMonth="2026-03" min="2999-01-01" />);
+    fireEvent.click(screen.getByRole("button", { name: /Select date/ }));
+    expect(screen.getByRole("dialog").querySelector(".border-t")).toBeNull();
+  });
+
+  it("pickable weekend days keep their colour", () => {
+    render(<DateInput name="d" openMonth="2026-03" />);
+    fireEvent.click(screen.getByRole("button", { name: /Select date/ }));
+    // 14 March 2026 is a Saturday, 15 March a Sunday.
+    expect(day(14).className).toContain("text-orange-600");
+    expect(day(14).className).not.toContain("text-textcolor");
+    expect(day(15).className).toContain("text-red-600");
+  });
+});

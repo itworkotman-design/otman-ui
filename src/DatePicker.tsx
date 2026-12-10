@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CalendarDayGrid } from "./CalendarDayGrid";
-import { addMonths, getMonthLabel, isCalendarDayDisabled, pickerStartMonth, toIsoDate, type CalendarLocale } from "./calendar";
+import { addMonths, canShowNextMonth, canShowPreviousMonth, getMonthLabel, isCalendarDayDisabled, pickerStartMonth, toIsoDate, type CalendarLocale } from "./calendar";
 import { FormValue, NAV_BUTTON, POPOVER, TEXT, TRIGGER, TRIGGER_LOOK, formatDisplayDate, useAnchoredPopover } from "./shared";
 
 export type DatePickerProps = {
@@ -65,11 +65,11 @@ export function DatePicker({
 }: DatePickerProps) {
   const t = TEXT[locale];
   const { open, setOpen, pos, place, anchorRef: buttonRef, popoverRef } = useAnchoredPopover();
-  const [visibleMonth, setVisibleMonth] = useState(() => pickerStartMonth(value, openMonth));
+  const [visibleMonth, setVisibleMonth] = useState(() => pickerStartMonth(value, openMonth, min, max));
 
   const toggleOpen = () => {
     if (!open) {
-      setVisibleMonth(pickerStartMonth(value, openMonth));
+      setVisibleMonth(pickerStartMonth(value, openMonth, min, max));
       place(POPOVER_WIDTH, POPOVER_HEIGHT);
     }
     setOpen((current) => !current);
@@ -113,17 +113,18 @@ export function DatePicker({
           className={POPOVER}
         >
           <div className="mb-2 flex items-center justify-between gap-2">
-            <button type="button" onClick={() => setVisibleMonth((m) => addMonths(m, -1))} className={NAV_BUTTON}>
+            <button type="button" onClick={() => setVisibleMonth((m) => addMonths(m, -1))} disabled={!canShowPreviousMonth(visibleMonth, min)} className={NAV_BUTTON}>
               {t.previous}
             </button>
             <div className="text-center text-sm font-semibold capitalize text-logoblue">{getMonthLabel(visibleMonth, locale)}</div>
-            <button type="button" onClick={() => setVisibleMonth((m) => addMonths(m, 1))} className={NAV_BUTTON}>
+            <button type="button" onClick={() => setVisibleMonth((m) => addMonths(m, 1))} disabled={!canShowNextMonth(visibleMonth, max)} className={NAV_BUTTON}>
               {t.next}
             </button>
           </div>
 
           <CalendarDayGrid month={visibleMonth} value={value} onSelect={select} min={min} max={max} disabledWeekdays={disabledWeekdays} isDateBlocked={isDateBlocked} isHoliday={isHoliday} locale={locale} />
 
+          {(clearable && value) || todayAllowed ? (
           <div className="mt-2 flex items-center justify-between border-t border-black/5 pt-2 text-sm">
             {clearable && value ? (
               <button type="button" onClick={() => select("")} className="text-rose-700 hover:underline">
@@ -139,6 +140,7 @@ export function DatePicker({
               </button>
             ) : null}
           </div>
+          ) : null}
         </div>
       ) : null}
     </span>

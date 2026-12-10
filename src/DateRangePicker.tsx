@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CalendarDayGrid } from "./CalendarDayGrid";
-import { addMonths, getMonthLabel, pickerStartMonth, type CalendarLocale } from "./calendar";
+import { addMonths, canShowNextMonth, canShowPreviousMonth, getMonthLabel, pickerStartMonth, type CalendarLocale } from "./calendar";
 import { FormValue, NAV_BUTTON, POPOVER, TEXT, TRIGGER, TRIGGER_LOOK, formatDisplayDate, useAnchoredPopover } from "./shared";
 
 /** A date range: "YYYY-MM-DD" ends, "" for an open end. */
@@ -77,7 +77,7 @@ export function DateRangePicker({
   const t = TEXT[locale];
   const { open, setOpen, pos, place, anchorRef: buttonRef, popoverRef } = useAnchoredPopover();
   const [months, setMonths] = useState(1);
-  const [visibleMonth, setVisibleMonth] = useState(() => pickerStartMonth(value.from || value.to, openMonth));
+  const [visibleMonth, setVisibleMonth] = useState(() => pickerStartMonth(value.from || value.to, openMonth, min, max));
   // What's picked so far while open, and which end the next click sets.
   const [draft, setDraft] = useState<DateRange>(value);
   const [stage, setStage] = useState<"start" | "end">("start");
@@ -93,7 +93,7 @@ export function DateRangePicker({
       setMonths(count);
       setDraft(value);
       setStage("start");
-      setVisibleMonth(pickerStartMonth(value.from || value.to, openMonth));
+      setVisibleMonth(pickerStartMonth(value.from || value.to, openMonth, min, max));
       place(MONTH_WIDTH * count + 24 + (count - 1) * 16, POPOVER_HEIGHT);
     }
     setOpen((current) => !current);
@@ -115,6 +115,9 @@ export function DateRangePicker({
     commit(from && iso < from ? { from: iso, to: from } : { from, to: iso });
   };
 
+  const showNoStart = stage === "start" && !!openStart;
+  const showClear = stage === "start" && !!clearable && !empty;
+  const showNoEnd = stage === "end" && !!openEnd && !!draft.from;
   const shown = Array.from({ length: months }, (_, i) => addMonths(visibleMonth, i));
   const cols = months === 2 ? "grid-cols-2" : "grid-cols-1";
   const link = "text-logoblue hover:underline";
@@ -146,7 +149,7 @@ export function DateRangePicker({
           className={POPOVER}
         >
           <div className="mb-2 flex items-center gap-2">
-            <button type="button" onClick={() => setVisibleMonth((m) => addMonths(m, -1))} className={NAV_BUTTON}>
+            <button type="button" onClick={() => setVisibleMonth((m) => addMonths(m, -1))} disabled={!canShowPreviousMonth(visibleMonth, min)} className={NAV_BUTTON}>
               {t.previous}
             </button>
             <div className={`grid flex-1 gap-4 ${cols}`}>
@@ -156,7 +159,7 @@ export function DateRangePicker({
                 </div>
               ))}
             </div>
-            <button type="button" onClick={() => setVisibleMonth((m) => addMonths(m, 1))} className={NAV_BUTTON}>
+            <button type="button" onClick={() => setVisibleMonth((m) => addMonths(m, 1))} disabled={!canShowNextMonth(shown[shown.length - 1], max)} className={NAV_BUTTON}>
               {t.next}
             </button>
           </div>
@@ -181,9 +184,10 @@ export function DateRangePicker({
             ))}
           </div>
 
-          <div className="mt-2 flex min-h-6 items-center justify-between gap-3 border-t border-black/5 pt-2 text-sm">
+          {showNoStart || showClear || showNoEnd ? (
+          <div className="mt-2 flex items-center justify-between gap-3 border-t border-black/5 pt-2 text-sm">
             <span className="flex gap-3">
-              {stage === "start" && openStart ? (
+              {showNoStart ? (
                 <button
                   type="button"
                   onClick={() => {
@@ -195,18 +199,19 @@ export function DateRangePicker({
                   {t.noStart}
                 </button>
               ) : null}
-              {stage === "start" && clearable && !empty ? (
+              {showClear ? (
                 <button type="button" onClick={() => commit({ from: "", to: "" })} className="text-rose-700 hover:underline">
                   {t.clear}
                 </button>
               ) : null}
             </span>
-            {stage === "end" && openEnd && draft.from ? (
+            {showNoEnd ? (
               <button type="button" onClick={() => commit({ from: draft.from, to: "" })} className={link}>
                 {t.noEnd}
               </button>
             ) : null}
           </div>
+          ) : null}
         </div>
       ) : null}
     </span>

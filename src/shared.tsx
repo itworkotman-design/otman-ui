@@ -83,7 +83,7 @@ export const TRIGGER = "flex w-full items-center justify-between gap-2 text-left
 export const TRIGGER_LOOK = "rounded-lg border border-lineSecondary bg-white px-2.5 py-1.5 text-sm focus:border-logoblue focus:outline-none";
 
 export const NAV_BUTTON =
-  "inline-flex h-9 items-center justify-center rounded-full border border-linePrimary bg-white px-3 text-sm font-medium text-textColorSecond shadow-[0_0_4px_rgba(0,0,0,0.1)] transition-colors duration-200 hover:bg-black/[0.03] hover:text-logoblue";
+  "inline-flex h-9 items-center justify-center rounded-full border border-linePrimary bg-white px-3 text-sm font-medium text-textColorSecond shadow-[0_0_4px_rgba(0,0,0,0.1)] enabled:hover:bg-black/[0.03] enabled:hover:text-logoblue disabled:cursor-default! disabled:opacity-40";
 
 export const POPOVER = "fixed z-50 rounded-xl border border-black/10 bg-white p-3 text-textcolor shadow-xl";
 

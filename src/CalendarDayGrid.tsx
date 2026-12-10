@@ -75,13 +75,13 @@ export function CalendarDayGrid({
                 selected
                   ? "bg-logoblue font-bold text-white"
                   : holiday
-                    ? "cursor-default bg-red-50 text-red-300"
+                    ? "cursor-default! bg-red-50 text-red-300"
                     : between && !disabled
                       ? "bg-logoblue/10 text-logoblue"
                       : disabled
-                        ? "cursor-default text-neutral-200"
+                        ? "cursor-default! text-neutral-200"
                         : day.inCurrentMonth
-                          ? `text-textcolor hover:bg-black/5 ${weekendClass}`
+                          ? `hover:bg-black/5 ${weekendClass || "text-textcolor"}`
                           : `hover:bg-black/5 ${weekendClass || "text-neutral-300"}`
               } ${day.iso === today && !selected ? "ring-1 ring-logoblue" : ""}`}
             >

@@ -75,11 +75,27 @@ export function getWeekendDay(iso: string): "saturday" | "sunday" | null {
 }
 
 /** The month a picker opens on: the chosen date's, else `openMonth` ("YYYY-MM"), else today's. */
-export function pickerStartMonth(value: string, openMonth?: string | null): Date {
+export function pickerStartMonth(value: string, openMonth?: string | null, min?: string, max?: string): Date {
   const chosen = parseIsoDate(value);
   if (chosen) return startOfMonth(chosen);
   const date = openMonth && /^\d{4}-\d{2}$/.test(openMonth) ? parseIsoDate(`${openMonth}-01`) : null;
-  return date ?? startOfMonth(new Date());
+  let month = date ?? startOfMonth(new Date());
+  // With nothing picked, never open on a month where nothing can be picked.
+  const first = parseIsoDate(min ?? "");
+  const last = parseIsoDate(max ?? "");
+  if (first && month < startOfMonth(first)) month = startOfMonth(first);
+  if (last && month > startOfMonth(last)) month = startOfMonth(last);
+  return month;
+}
+
+/** Whether the month before `month` has any day on or after `min`. */
+export function canShowPreviousMonth(month: Date, min?: string): boolean {
+  return !min || toIsoDate(month).slice(0, 7) > min.slice(0, 7);
+}
+
+/** Whether the month after `month` (the last one shown) has any day on or before `max`. */
+export function canShowNextMonth(month: Date, max?: string): boolean {
+  return !max || toIsoDate(month).slice(0, 7) < max.slice(0, 7);
 }
 
 export function addDaysIso(iso: string, days: number): string {
