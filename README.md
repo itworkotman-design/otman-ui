@@ -38,7 +38,7 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
    ```
 3. `app/globals.css`, after `@import "tailwindcss";`, so Tailwind generates the components' classes:
    ```css
-   @source "../node_modules/@otman/ui/src";
+   @source "../node_modules/@otman/ui/src"; /* @otman/ui v0.6.1: update with each version, or the dev server keeps the old classes */
    ```
    The app's `@theme` must define Otman's colors: `logoblue`, `textcolor`, `textColorSecond`, `textColorThird`,
    `linePrimary`, `lineSecondary`.
@@ -47,7 +47,8 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
 
 1. Change it here, run `npm test` and `npm run typecheck`, bump `version` in `package.json`, commit, tag
    (`git tag v<version>`), and push the commit and the tag.
-2. Then in each Otman repo: `npm install github:itworkotman-design/otman-ui#v<version>`, **restart `next dev`** (it doesn't watch
-   `node_modules`, so a running dev server keeps the old styles), and check the app.
+2. Then in each Otman repo: `npm install github:itworkotman-design/otman-ui#v<version>`, then change the version in the comment
+   after the `@source` line in `app/globals.css`. The dev server caches the stylesheet and never notices changes inside
+   `node_modules`; editing globals.css makes it read the package's classes again (no restart needed). Then check the app.
 
 Each repo stays on its version until it's updated, so a change can't break a live app untested.
