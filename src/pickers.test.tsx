@@ -143,20 +143,18 @@ describe("month navigation and footer", () => {
     render(<DateInput name="d" min="2999-03-10" max="2999-04-20" />);
     fireEvent.click(screen.getByRole("button", { name: /Select date/ }));
     expect(screen.getByText("March 2999")).toBeTruthy();
-    const previous = screen.getByRole("button", { name: "Previous" }) as HTMLButtonElement;
-    const next = screen.getByRole("button", { name: "Next" }) as HTMLButtonElement;
-    expect(previous.disabled).toBe(true);
-    expect(previous.className).toContain("disabled:cursor-default!");
-    fireEvent.click(next);
+    // An arrow that can't be used isn't shown.
+    expect(screen.queryByRole("button", { name: "Previous" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(screen.getByText("April 2999")).toBeTruthy();
-    expect(next.disabled).toBe(true);
-    expect(previous.disabled).toBe(false);
+    expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Previous" })).toBeTruthy();
   });
 
   it("the range picker stops at min too", () => {
     render(<DateRangeInput fromName="f" toName="t" min="2999-03-10" />);
     fireEvent.click(screen.getByRole("button", { name: /Select dates/ }));
-    expect((screen.getByRole("button", { name: "Previous" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: "Previous" })).toBeNull();
   });
 
   it("draws no footer line when the footer would be empty", () => {

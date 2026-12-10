@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CalendarDayGrid } from "./CalendarDayGrid";
 import { addMonths, canShowNextMonth, canShowPreviousMonth, getMonthLabel, pickerStartMonth, type CalendarLocale } from "./calendar";
-import { FormValue, NAV_BUTTON, POPOVER, TEXT, TRIGGER, TRIGGER_LOOK, formatDisplayDate, useAnchoredPopover } from "./shared";
+import { FormValue, POPOVER, TEXT, TRIGGER, TRIGGER_LOOK, formatDisplayDate, navButtonProps, useAnchoredPopover } from "./shared";
 
 /** A date range: "YYYY-MM-DD" ends, "" for an open end. */
 export type DateRange = { from: string; to: string };
@@ -149,7 +149,7 @@ export function DateRangePicker({
           className={POPOVER}
         >
           <div className="mb-2 flex items-center gap-2">
-            <button type="button" onClick={() => setVisibleMonth((m) => addMonths(m, -1))} disabled={!canShowPreviousMonth(visibleMonth, min)} className={NAV_BUTTON}>
+            <button type="button" onClick={() => setVisibleMonth((m) => addMonths(m, -1))} {...navButtonProps(canShowPreviousMonth(visibleMonth, min))}>
               {t.previous}
             </button>
             <div className={`grid flex-1 gap-4 ${cols}`}>
@@ -159,7 +159,7 @@ export function DateRangePicker({
                 </div>
               ))}
             </div>
-            <button type="button" onClick={() => setVisibleMonth((m) => addMonths(m, 1))} disabled={!canShowNextMonth(shown[shown.length - 1], max)} className={NAV_BUTTON}>
+            <button type="button" onClick={() => setVisibleMonth((m) => addMonths(m, 1))} {...navButtonProps(canShowNextMonth(shown[shown.length - 1], max))}>
               {t.next}
             </button>
           </div>

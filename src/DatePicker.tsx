@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CalendarDayGrid } from "./CalendarDayGrid";
 import { addMonths, canShowNextMonth, canShowPreviousMonth, getMonthLabel, isCalendarDayDisabled, pickerStartMonth, toIsoDate, type CalendarLocale } from "./calendar";
-import { FormValue, NAV_BUTTON, POPOVER, TEXT, TRIGGER, TRIGGER_LOOK, formatDisplayDate, useAnchoredPopover } from "./shared";
+import { FormValue, POPOVER, TEXT, TRIGGER, TRIGGER_LOOK, formatDisplayDate, navButtonProps, useAnchoredPopover } from "./shared";
 
 export type DatePickerProps = {
   /** Put on the trigger button, so scroll/focus-to-field works. */
@@ -113,11 +113,11 @@ export function DatePicker({
           className={POPOVER}
         >
           <div className="mb-2 flex items-center justify-between gap-2">
-            <button type="button" onClick={() => setVisibleMonth((m) => addMonths(m, -1))} disabled={!canShowPreviousMonth(visibleMonth, min)} className={NAV_BUTTON}>
+            <button type="button" onClick={() => setVisibleMonth((m) => addMonths(m, -1))} {...navButtonProps(canShowPreviousMonth(visibleMonth, min))}>
               {t.previous}
             </button>
             <div className="text-center text-sm font-semibold capitalize text-logoblue">{getMonthLabel(visibleMonth, locale)}</div>
-            <button type="button" onClick={() => setVisibleMonth((m) => addMonths(m, 1))} disabled={!canShowNextMonth(visibleMonth, max)} className={NAV_BUTTON}>
+            <button type="button" onClick={() => setVisibleMonth((m) => addMonths(m, 1))} {...navButtonProps(canShowNextMonth(visibleMonth, max))}>
               {t.next}
             </button>
           </div>

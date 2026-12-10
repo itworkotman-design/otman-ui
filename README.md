@@ -30,7 +30,7 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
 
 1. Install a pinned version:
    ```
-   npm install github:itworkotman-design/otman-ui#v0.6.0
+   npm install github:itworkotman-design/otman-ui#v0.6.1
    ```
 2. `next.config.ts`: compile it like the app's own code:
    ```ts
