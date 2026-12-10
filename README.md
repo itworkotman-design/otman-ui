@@ -12,13 +12,16 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
   fields for a range.
 - `DateRangeInput`: the range picker inside a plain form (`fromName`, `toName`, `defaultFrom`, `defaultTo`,
   `requireStart`, `requireEnd`).
+- Both pickers take `min`, `max`, `disabledWeekdays`, `isDateBlocked` (e.g. public holidays), `disabled`, `locale`
+  (`en` / `nb`), `wide`, `className` (extra classes) and `fieldClassName` (replaces the field's default look, to match
+  the inputs around it, e.g. on the public website). The calendar opens upwards by itself when there's no room below.
 - `CalendarDayGrid` and the date helpers in `calendar.ts` (`parseIsoDate`, `toIsoDate`, …).
 
 ## Install in an Otman app
 
 1. Install a pinned version:
    ```
-   npm install github:itworkotman-design/otman-ui#v0.2.0
+   npm install github:itworkotman-design/otman-ui#v0.3.0
    ```
 2. `next.config.ts`: compile it like the app's own code:
    ```ts
@@ -34,6 +37,6 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
 ## Changing a component
 
 1. Change it here, bump `version` in `package.json`, commit, and tag: `git tag v0.1.1 && git push --follow-tags`.
-2. In each Otman repo: `npm install github:itworkotman-design/otman-ui#v0.2.0`, check the app, and commit the lockfile.
+2. In each Otman repo: `npm install github:itworkotman-design/otman-ui#v0.3.0`, check the app, and commit the lockfile.
 
 Each repo stays on its version until it's updated, so a change can't break a live app untested.

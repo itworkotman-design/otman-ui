@@ -84,3 +84,28 @@ describe("DateInput", () => {
     expect(screen.queryByRole("button", { name: "Today" })).toBeNull();
   });
 });
+
+// March 2026's grid starts on Monday 23 February, so the first "10" is 10 March, struck through or not.
+const firstDay = (n: number) => screen.getAllByRole("button", { name: String(n) })[0] as HTMLButtonElement;
+
+describe("blocked days and field look", () => {
+  it("can't pick a blocked day (e.g. a public holiday), in either picker", () => {
+    const blocked = (iso: string) => iso === "2026-03-10";
+    render(<DateInput name="d" openMonth="2026-03" isDateBlocked={blocked} />);
+    fireEvent.click(screen.getByRole("button", { name: /Select date/ }));
+    expect(firstDay(10).disabled).toBe(true);
+    expect(firstDay(11).disabled).toBe(false);
+    cleanup();
+    render(<DateRangeInput fromName="f" toName="t" openMonth="2026-03" isDateBlocked={blocked} />);
+    fireEvent.click(screen.getByRole("button", { name: /Select dates/ }));
+    expect(firstDay(10).disabled).toBe(true);
+  });
+
+  it("fieldClassName replaces the default look; disabled stops it opening", () => {
+    render(<DateInput name="d" fieldClassName="my-input" disabled />);
+    const trigger = screen.getByRole("button", { name: /Select date/ }) as HTMLButtonElement;
+    expect(trigger.className).toContain("my-input");
+    expect(trigger.className).not.toContain("border-lineSecondary");
+    expect(trigger.disabled).toBe(true);
+  });
+});

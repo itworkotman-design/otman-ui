@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CalendarDayGrid } from "./CalendarDayGrid";
 import { addMonths, getMonthLabel, pickerStartMonth, type CalendarLocale } from "./calendar";
-import { FormValue, NAV_BUTTON, POPOVER, TEXT, TRIGGER, formatDisplayDate, useAnchoredPopover } from "./shared";
+import { FormValue, NAV_BUTTON, POPOVER, TEXT, TRIGGER, TRIGGER_LOOK, formatDisplayDate, useAnchoredPopover } from "./shared";
 
 /** A date range: "YYYY-MM-DD" ends, "" for an open end. */
 export type DateRange = { from: string; to: string };
@@ -27,8 +27,13 @@ export type DateRangePickerProps = {
   openEnd?: boolean;
   /** Shows "Clear" in the calendar, for ranges that may be empty. */
   clearable?: boolean;
+  /** Any other day that can't be picked, e.g. public holidays. */
+  isDateBlocked?: (iso: string) => boolean;
+  disabled?: boolean;
   /** Extra classes for the trigger button. */
   className?: string;
+  /** Replaces the trigger's default look (border, shape, padding, text size), to match the inputs around it. */
+  fieldClassName?: string;
   /** Fill the width of its column (e.g. in a grid of fields) instead of sitting inline. */
   wide?: boolean;
   "aria-label"?: string;
@@ -58,7 +63,10 @@ export function DateRangePicker({
   openStart,
   openEnd,
   clearable,
+  isDateBlocked,
+  disabled,
   className = "",
+  fieldClassName,
   wide,
   "aria-label": ariaLabel,
   title,
@@ -119,7 +127,8 @@ export function DateRangePicker({
         aria-expanded={open}
         aria-haspopup="dialog"
         title={title}
-        className={`${TRIGGER} ${wide ? "min-w-0" : "min-w-56"} ${className}`}
+        disabled={disabled}
+        className={`${TRIGGER} ${fieldClassName ?? TRIGGER_LOOK} ${wide ? "min-w-0" : "min-w-56"} ${className}`}
       >
         <span className={`truncate whitespace-nowrap tabular-nums ${empty ? "text-black/35" : "text-textcolor"}`}>{label}</span>
         <span className="text-xs text-textColorThird">{open ? t.close : t.select}</span>
@@ -161,6 +170,7 @@ export function DateRangePicker({
                   min={min}
                   max={max}
                   disabledWeekdays={disabledWeekdays}
+                  isDateBlocked={isDateBlocked}
                   locale={locale}
                 />
               </div>

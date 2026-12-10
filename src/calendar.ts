@@ -45,10 +45,21 @@ export function getMonthLabel(month: Date, locale: CalendarLocale): string {
   return month.toLocaleDateString(locale === "nb" ? "nb-NO" : "en-GB", { month: "long", year: "numeric" });
 }
 
-/** Before `min`, after `max`, or on one of `disabledWeekdays` (Date.getDay() numbering, 0 = Sunday). */
-export function isCalendarDayDisabled(iso: string, { min, max, disabledWeekdays }: { min?: string; max?: string; disabledWeekdays?: number[] }): boolean {
+/** The rules for which days can't be picked. */
+export type DayRules = {
+  min?: string;
+  max?: string;
+  /** Date.getDay() numbering (0 = Sunday). */
+  disabledWeekdays?: number[];
+  /** Any other day that can't be picked, e.g. public holidays. */
+  isDateBlocked?: (iso: string) => boolean;
+};
+
+/** Before `min`, after `max`, on one of `disabledWeekdays` (Date.getDay() numbering, 0 = Sunday), or blocked. */
+export function isCalendarDayDisabled(iso: string, { min, max, disabledWeekdays, isDateBlocked }: DayRules): boolean {
   if (min && iso < min) return true;
   if (max && iso > max) return true;
+  if (isDateBlocked?.(iso)) return true;
   if (disabledWeekdays?.length) {
     const date = parseIsoDate(iso);
     if (date && disabledWeekdays.includes(date.getDay())) return true;

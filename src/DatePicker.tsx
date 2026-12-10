@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CalendarDayGrid } from "./CalendarDayGrid";
 import { addMonths, getMonthLabel, isCalendarDayDisabled, pickerStartMonth, toIsoDate, type CalendarLocale } from "./calendar";
-import { FormValue, NAV_BUTTON, POPOVER, TEXT, TRIGGER, formatDisplayDate, useAnchoredPopover } from "./shared";
+import { FormValue, NAV_BUTTON, POPOVER, TEXT, TRIGGER, TRIGGER_LOOK, formatDisplayDate, useAnchoredPopover } from "./shared";
 
 export type DatePickerProps = {
   /** Put on the trigger button, so scroll/focus-to-field works. */
@@ -21,8 +21,13 @@ export type DatePickerProps = {
   openMonth?: string | null;
   /** Shows "Clear" in the calendar, for dates that may be empty. */
   clearable?: boolean;
+  /** Any other day that can't be picked, e.g. public holidays. */
+  isDateBlocked?: (iso: string) => boolean;
+  disabled?: boolean;
   /** Extra classes for the trigger button. */
   className?: string;
+  /** Replaces the trigger's default look (border, shape, padding, text size), to match the inputs around it. */
+  fieldClassName?: string;
   /** Fill the width of its column (e.g. in a grid of fields) instead of sitting inline. */
   wide?: boolean;
   "aria-label"?: string;
@@ -47,7 +52,10 @@ export function DatePicker({
   placeholder,
   clearable,
   openMonth,
+  isDateBlocked,
+  disabled,
   className = "",
+  fieldClassName,
   wide,
   "aria-label": ariaLabel,
   title,
@@ -65,7 +73,7 @@ export function DatePicker({
   };
 
   const today = toIsoDate(new Date());
-  const todayAllowed = !isCalendarDayDisabled(today, { min, max, disabledWeekdays });
+  const todayAllowed = !isCalendarDayDisabled(today, { min, max, disabledWeekdays, isDateBlocked });
 
   const select = (iso: string) => {
     onChange(iso);
@@ -84,7 +92,8 @@ export function DatePicker({
         aria-expanded={open}
         aria-haspopup="dialog"
         title={title}
-        className={`${TRIGGER} ${wide ? "min-w-0" : "min-w-36"} ${className}`}
+        disabled={disabled}
+        className={`${TRIGGER} ${fieldClassName ?? TRIGGER_LOOK} ${wide ? "min-w-0" : "min-w-36"} ${className}`}
       >
         <span className={`whitespace-nowrap tabular-nums ${value ? "text-textcolor" : "text-black/35"}`}>
           {value ? formatDisplayDate(value, locale) : (placeholder ?? t.empty)}
@@ -110,7 +119,7 @@ export function DatePicker({
             </button>
           </div>
 
-          <CalendarDayGrid month={visibleMonth} value={value} onSelect={select} min={min} max={max} disabledWeekdays={disabledWeekdays} locale={locale} />
+          <CalendarDayGrid month={visibleMonth} value={value} onSelect={select} min={min} max={max} disabledWeekdays={disabledWeekdays} isDateBlocked={isDateBlocked} locale={locale} />
 
           <div className="mt-2 flex items-center justify-between border-t border-black/5 pt-2 text-sm">
             {clearable && value ? (

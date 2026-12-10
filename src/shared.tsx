@@ -45,8 +45,10 @@ export function formatDisplayDate(value: string, locale: CalendarLocale): string
   return date.toLocaleDateString(locale === "nb" ? "nb-NO" : "en-GB", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
-export const TRIGGER =
-  "flex w-full items-center justify-between gap-2 rounded-lg border border-lineSecondary bg-white px-2.5 py-1.5 text-left text-sm focus:border-logoblue focus:outline-none";
+/** The trigger button's layout, always. */
+export const TRIGGER = "flex w-full items-center justify-between gap-2 text-left disabled:cursor-not-allowed disabled:opacity-60";
+/** The trigger's default look (border, shape, padding, text size), unless `fieldClassName` replaces it. */
+export const TRIGGER_LOOK = "rounded-lg border border-lineSecondary bg-white px-2.5 py-1.5 text-sm focus:border-logoblue focus:outline-none";
 
 export const NAV_BUTTON =
   "inline-flex h-9 items-center justify-center rounded-full border border-linePrimary bg-white px-3 text-sm font-medium text-textColorSecond shadow-[0_0_4px_rgba(0,0,0,0.1)] transition-colors duration-200 hover:bg-black/[0.03] hover:text-logoblue";

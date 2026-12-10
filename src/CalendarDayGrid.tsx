@@ -18,6 +18,7 @@ export function CalendarDayGrid({
   min,
   max,
   disabledWeekdays,
+  isDateBlocked,
   locale,
   rangeFrom,
   rangeTo,
@@ -30,6 +31,7 @@ export function CalendarDayGrid({
   min?: string;
   max?: string;
   disabledWeekdays?: number[];
+  isDateBlocked?: (iso: string) => boolean;
   locale: CalendarLocale;
   /** A range's ends ("YYYY-MM-DD" or ""): both filled, the days between tinted. */
   rangeFrom?: string;
@@ -49,7 +51,7 @@ export function CalendarDayGrid({
 
       <div className="grid grid-cols-7 gap-1">
         {buildCalendarDays(month).map((day) => {
-          const disabled = isCalendarDayDisabled(day.iso, { min, max, disabledWeekdays });
+          const disabled = isCalendarDayDisabled(day.iso, { min, max, disabledWeekdays, isDateBlocked });
           const selected = day.iso === value || (!!rangeFrom && day.iso === rangeFrom) || (!!rangeTo && day.iso === rangeTo);
           const between = !!rangeFrom && !!rangeTo && day.iso > rangeFrom && day.iso < rangeTo;
           const weekend = getWeekendDay(day.iso);
