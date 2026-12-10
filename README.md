@@ -17,13 +17,20 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
   (`en` / `nb`), `wide`, `className` (extra classes) and `fieldClassName` (replaces the field's default look, to match
   the inputs around it, e.g. on the public website). The calendar opens upwards by itself when there's no room below. Days that can't be picked are greyed out, with no
   hover and no hand cursor.
-- `CalendarDayGrid` and the date helpers in `calendar.ts` (`parseIsoDate`, `toIsoDate`, …).
+- `WeekPicker` / `WeekInput`: a Monday–Sunday week. Click any day in the calendar (ISO week numbers down the side) or type
+  the week number ("43", "43/2025") and press Enter or Tab. `WeekInput` posts the Monday under `fromName` and the Sunday
+  under `toName`.
+- `MonthPicker`: ‹ Oct 2026 ›, with the arrows stepping a month and the middle opening the year's months. Controlled
+  (`value` "YYYY-MM", `onChange`), so the app decides what a pick does (e.g. `router.push` to that month).
+- `CalendarDayGrid` and the date helpers in `calendar.ts` (`parseIsoDate`, `toIsoDate`, weeks: `isoWeek`,
+  `weekStartIso`, `weekFromText`…, months: `addMonthKey`, `monthKeyLabel`…). Server code imports the helpers from
+  `@otman/ui/calendar`, which loads no React components.
 
 ## Install in an Otman app
 
 1. Install a pinned version:
    ```
-   npm install github:itworkotman-design/otman-ui#v0.4.0
+   npm install github:itworkotman-design/otman-ui#v0.5.0
    ```
 2. `next.config.ts`: compile it like the app's own code:
    ```ts

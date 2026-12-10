@@ -21,6 +21,22 @@ export const TEXT = {
     pickDate: "Pick a date",
     pickStart: "Pick a start date",
     pickEnd: "Pick an end date",
+    week: "Week",
+    wk: "Wk",
+    weekNumber: "Week number",
+    weekHint: "Type the week number, e.g. 43 (or 43/2025), then Enter or Tab",
+    notAWeek: "Not a week number",
+    pickInCalendar: "Pick in calendar",
+    pickWeekInCalendar: "Pick a week in the calendar",
+    selectWeek: "Select week",
+    thisWeek: "This week",
+    pickWeek: "Pick a week",
+    previousMonth: "Previous month",
+    nextMonth: "Next month",
+    previousYear: "Previous year",
+    nextYear: "Next year",
+    pickMonth: "Pick a month",
+    thisMonth: "This month",
   },
   nb: {
     select: "Velg",
@@ -36,6 +52,22 @@ export const TEXT = {
     pickDate: "Velg en dato",
     pickStart: "Velg en startdato",
     pickEnd: "Velg en sluttdato",
+    week: "Uke",
+    wk: "Uke",
+    weekNumber: "Ukenummer",
+    weekHint: "Skriv ukenummeret, f.eks. 43 (eller 43/2025), og trykk Enter eller Tab",
+    notAWeek: "Ikke et ukenummer",
+    pickInCalendar: "Velg i kalenderen",
+    pickWeekInCalendar: "Velg en uke i kalenderen",
+    selectWeek: "Velg uke",
+    thisWeek: "Denne uken",
+    pickWeek: "Velg en uke",
+    previousMonth: "Forrige måned",
+    nextMonth: "Neste måned",
+    previousYear: "Forrige år",
+    nextYear: "Neste år",
+    pickMonth: "Velg en måned",
+    thisMonth: "Denne måneden",
   },
 } as const;
 
@@ -58,19 +90,19 @@ export const POPOVER = "fixed z-50 rounded-xl border border-black/10 bg-white p-
 type Pos = { left: number; top?: number; bottom?: number };
 
 /**
- * A popover fixed to the window under its button (above it when there's no room below), so a table's scroll box
- * doesn't clip it. It closes on a click outside, Escape, scrolling the page and resizing the window.
+ * A popover fixed to the window under its anchor (the field that opens it; above it when there's no room below), so a
+ * table's scroll box doesn't clip it. It closes on a click outside, Escape, scrolling the page and resizing the window.
  */
-export function useAnchoredPopover() {
+export function useAnchoredPopover<T extends HTMLElement = HTMLButtonElement>() {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<Pos>({ left: 0 });
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  const anchorRef = useRef<T>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
     const inside = (target: EventTarget | null) =>
-      !!target && (buttonRef.current?.contains(target as Node) || popoverRef.current?.contains(target as Node));
+      !!target && (anchorRef.current?.contains(target as Node) || popoverRef.current?.contains(target as Node));
     const onPointerDown = (event: MouseEvent) => {
       if (!inside(event.target)) setOpen(false);
     };
@@ -94,16 +126,16 @@ export function useAnchoredPopover() {
     };
   }, [open]);
 
-  /** Places the popover (`width` × `height` px) by the button; call just before opening. */
+  /** Places the popover (`width` × `height` px) by the anchor; call just before opening. */
   const place = (width: number, height: number) => {
-    const r = buttonRef.current?.getBoundingClientRect();
+    const r = anchorRef.current?.getBoundingClientRect();
     if (!r) return;
     const left = Math.max(8, Math.min(r.left, window.innerWidth - width - 8));
     const below = window.innerHeight - r.bottom;
     setPos(below < height && r.top > below ? { left, bottom: window.innerHeight - r.top + 8 } : { left, top: r.bottom + 8 });
   };
 
-  return { open, setOpen, pos, place, buttonRef, popoverRef };
+  return { open, setOpen, pos, place, anchorRef, popoverRef };
 }
 
 /**

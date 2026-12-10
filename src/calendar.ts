@@ -81,3 +81,88 @@ export function pickerStartMonth(value: string, openMonth?: string | null): Date
   const date = openMonth && /^\d{4}-\d{2}$/.test(openMonth) ? parseIsoDate(`${openMonth}-01`) : null;
   return date ?? startOfMonth(new Date());
 }
+
+export function addDaysIso(iso: string, days: number): string {
+  const date = parseIsoDate(iso);
+  return date ? toIsoDate(new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)) : iso;
+}
+
+// Weeks: Monday–Sunday, numbered the ISO 8601 way. A week is identified by its Monday ("YYYY-MM-DD").
+
+/** The Monday of the (Monday–Sunday) week a day is in. */
+export function weekStartIso(iso: string): string {
+  const date = parseIsoDate(iso);
+  return date ? addDaysIso(iso, -((date.getDay() + 6) % 7)) : iso;
+}
+
+/** ISO 8601 week number and its year (week 1 holds the year's first Thursday): "2026-10-20" → { year: 2026, week: 43 }. */
+export function isoWeek(iso: string): { year: number; week: number } {
+  const date = parseIsoDate(iso);
+  if (!date) return { year: 0, week: 0 };
+  const thursday = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 3 - ((date.getDay() + 6) % 7));
+  // The week belongs to its Thursday's year; its number follows from that Thursday's day of the year.
+  const dayOfYear = Math.round((thursday.getTime() - new Date(thursday.getFullYear(), 0, 1).getTime()) / 86_400_000);
+  return { year: thursday.getFullYear(), week: Math.floor(dayOfYear / 7) + 1 };
+}
+
+/** The Monday of ISO week `week` of `year` ("YYYY-MM-DD"), or null when the year has no such week. */
+export function mondayOfIsoWeek(year: number, week: number): string | null {
+  if (!Number.isInteger(week) || week < 1) return null;
+  const monday = addDaysIso(weekStartIso(`${year}-01-04`), (week - 1) * 7);
+  return isoWeek(monday).year === year ? monday : null;
+}
+
+/**
+ * A typed week → its Monday: "43" (the week nearest `near`, so week 1 typed in late December is next year's), "43/2026",
+ * "43 2026" or "2026-W43". Null when unreadable.
+ */
+export function weekFromText(text: string, near: Date): string | null {
+  const t = text.trim().toUpperCase().replace(/^W(EEK)?\s*/, "");
+  const weekYear = /^(\d{1,2})\s*[/ .-]\s*(\d{4})$/.exec(t);
+  if (weekYear) return mondayOfIsoWeek(Number(weekYear[2]), Number(weekYear[1]));
+  const yearWeek = /^(\d{4})-?W(\d{1,2})$/.exec(t);
+  if (yearWeek) return mondayOfIsoWeek(Number(yearWeek[1]), Number(yearWeek[2]));
+  if (!/^\d{1,2}$/.test(t)) return null;
+  const week = Number(t);
+  const ref = near.getTime();
+  const candidates = [near.getFullYear() - 1, near.getFullYear(), near.getFullYear() + 1]
+    .map((y) => mondayOfIsoWeek(y, week))
+    .filter((m): m is string => m !== null);
+  candidates.sort((a, b) => Math.abs(parseIsoDate(a)!.getTime() - ref) - Math.abs(parseIsoDate(b)!.getTime() - ref));
+  return candidates[0] ?? null;
+}
+
+// Months: identified by "YYYY-MM".
+
+const MONTH_KEY = /^(\d{4})-(0[1-9]|1[0-2])$/;
+
+export function isMonthKey(value: unknown): value is string {
+  return typeof value === "string" && MONTH_KEY.test(value);
+}
+
+/** Today's month, "YYYY-MM" (local time). */
+export function currentMonthKey(now = new Date()): string {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+}
+
+/** "2026-12" + 1 → "2027-01". */
+export function addMonthKey(key: string, delta: number): string {
+  const [y, m] = key.split("-").map(Number);
+  return currentMonthKey(new Date(y, m - 1 + delta, 1));
+}
+
+const SHORT_MONTHS: Record<CalendarLocale, string[]> = {
+  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  nb: ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Des"],
+};
+
+/** The 12 short month names. */
+export function shortMonthNames(locale: CalendarLocale): string[] {
+  return SHORT_MONTHS[locale];
+}
+
+/** "2026-10" → "Oct" (or "Oct 2026" with the year). */
+export function monthKeyLabel(key: string, locale: CalendarLocale = "en", withYear = false): string {
+  const [y, m] = key.split("-").map(Number);
+  return withYear ? `${SHORT_MONTHS[locale][m - 1]} ${y}` : SHORT_MONTHS[locale][m - 1];
+}

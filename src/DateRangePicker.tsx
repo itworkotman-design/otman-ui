@@ -75,7 +75,7 @@ export function DateRangePicker({
   title,
 }: DateRangePickerProps) {
   const t = TEXT[locale];
-  const { open, setOpen, pos, place, buttonRef, popoverRef } = useAnchoredPopover();
+  const { open, setOpen, pos, place, anchorRef: buttonRef, popoverRef } = useAnchoredPopover();
   const [months, setMonths] = useState(1);
   const [visibleMonth, setVisibleMonth] = useState(() => pickerStartMonth(value.from || value.to, openMonth));
   // What's picked so far while open, and which end the next click sets.

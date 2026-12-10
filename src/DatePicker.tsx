@@ -64,7 +64,7 @@ export function DatePicker({
   title,
 }: DatePickerProps) {
   const t = TEXT[locale];
-  const { open, setOpen, pos, place, buttonRef, popoverRef } = useAnchoredPopover();
+  const { open, setOpen, pos, place, anchorRef: buttonRef, popoverRef } = useAnchoredPopover();
   const [visibleMonth, setVisibleMonth] = useState(() => pickerStartMonth(value, openMonth));
 
   const toggleOpen = () => {
