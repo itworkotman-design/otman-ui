@@ -1,0 +1,34 @@
+# @otman/ui
+
+Shared UI components for Otman apps (Next.js 16 + React 19 + Tailwind v4). One copy of each component; every Otman repo
+installs it from here. Design rules live in the `ui-system` skill (`brands/otman`).
+
+## Components
+
+- `DatePicker`: a controlled date picker (`value` / `onChange`, `"YYYY-MM-DD"`), a replacement for `<input type="date">`.
+- `DateInput`: the same picker inside a plain server-action form (`name`, `defaultValue`, `required`).
+- `CalendarDayGrid` and the date helpers in `calendar.ts` (`parseIsoDate`, `toIsoDate`, …).
+
+## Install in an Otman app
+
+1. Install a pinned version:
+   ```
+   npm install github:itworkotman-design/otman-ui#v0.1.0
+   ```
+2. `next.config.ts`: compile it like the app's own code:
+   ```ts
+   transpilePackages: ["@otman/ui"],
+   ```
+3. `app/globals.css`, after `@import "tailwindcss";`, so Tailwind generates the components' classes:
+   ```css
+   @source "../node_modules/@otman/ui/src";
+   ```
+   The app's `@theme` must define Otman's colors: `logoblue`, `textcolor`, `textColorSecond`, `textColorThird`,
+   `linePrimary`, `lineSecondary`.
+
+## Changing a component
+
+1. Change it here, bump `version` in `package.json`, commit, and tag: `git tag v0.1.1 && git push --follow-tags`.
+2. In each Otman repo: `npm install github:itworkotman-design/otman-ui#v0.1.1`, check the app, and commit the lockfile.
+
+Each repo stays on its version until it's updated, so a change can't break a live app untested.
