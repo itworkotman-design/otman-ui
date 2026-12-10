@@ -6,7 +6,8 @@ import { DateInput, DateRangeInput, DateRangePicker, RESTORE_VALUE, type DateRan
 
 afterEach(cleanup);
 
-const day = (n: number) => screen.getAllByRole("button", { name: String(n) }).find((b) => !b.className.includes("text-black/20"))!;
+// The tests open March 2026, whose grid starts on Monday 23 February: for days 1–22 the first match is in March.
+const day = (n: number) => screen.getAllByRole("button", { name: String(n) })[0] as HTMLButtonElement;
 const hidden = (container: HTMLElement, name: string) => container.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
 
 function Controlled({ initial, ...props }: { initial: DateRange; openStart?: boolean; openEnd?: boolean }) {
@@ -107,5 +108,32 @@ describe("blocked days and field look", () => {
     expect(trigger.className).toContain("my-input");
     expect(trigger.className).not.toContain("border-lineSecondary");
     expect(trigger.disabled).toBe(true);
+  });
+});
+
+describe("days that can't be picked", () => {
+  it("are greyed out (not struck through), with no hover and no hand cursor", () => {
+    render(<DateInput name="d" openMonth="2026-03" min="2026-03-10" disabledWeekdays={[0]} />);
+    fireEvent.click(screen.getByRole("button", { name: /Select date/ }));
+    for (const blocked of [day(9), day(15)]) {
+      // 9 March is before min; 15 March is a Sunday.
+      expect(blocked.disabled).toBe(true);
+      expect(blocked.className).toContain("text-neutral-200");
+      expect(blocked.className).toContain("cursor-default");
+      expect(blocked.className).not.toContain("line-through");
+      expect(blocked.className).not.toContain("hover:");
+    }
+    expect(day(11).className).toContain("hover:bg-black/5");
+  });
+
+  it("public holidays are red on a red background, with a title", () => {
+    render(<DateInput name="d" openMonth="2026-03" locale="nb" isHoliday={(iso) => iso === "2026-03-12"} />);
+    fireEvent.click(screen.getByRole("button", { name: /Velg dato/ }));
+    const holiday = day(12);
+    expect(holiday.disabled).toBe(true);
+    expect(holiday.className).toContain("bg-red-50");
+    expect(holiday.className).toContain("text-red-300");
+    expect(holiday.className).not.toContain("hover:");
+    expect(holiday.title).toBe("Rød dag");
   });
 });

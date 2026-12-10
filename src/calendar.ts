@@ -51,15 +51,17 @@ export type DayRules = {
   max?: string;
   /** Date.getDay() numbering (0 = Sunday). */
   disabledWeekdays?: number[];
-  /** Any other day that can't be picked, e.g. public holidays. */
+  /** Any other day that can't be picked (shown greyed out). */
   isDateBlocked?: (iso: string) => boolean;
+  /** Public holidays ("red days"): can't be picked, shown red on a red background. */
+  isHoliday?: (iso: string) => boolean;
 };
 
-/** Before `min`, after `max`, on one of `disabledWeekdays` (Date.getDay() numbering, 0 = Sunday), or blocked. */
-export function isCalendarDayDisabled(iso: string, { min, max, disabledWeekdays, isDateBlocked }: DayRules): boolean {
+/** Before `min`, after `max`, on one of `disabledWeekdays` (Date.getDay() numbering, 0 = Sunday), blocked or a holiday. */
+export function isCalendarDayDisabled(iso: string, { min, max, disabledWeekdays, isDateBlocked, isHoliday }: DayRules): boolean {
   if (min && iso < min) return true;
   if (max && iso > max) return true;
-  if (isDateBlocked?.(iso)) return true;
+  if (isDateBlocked?.(iso) || isHoliday?.(iso)) return true;
   if (disabledWeekdays?.length) {
     const date = parseIsoDate(iso);
     if (date && disabledWeekdays.includes(date.getDay())) return true;

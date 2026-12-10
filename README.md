@@ -12,16 +12,18 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
   fields for a range.
 - `DateRangeInput`: the range picker inside a plain form (`fromName`, `toName`, `defaultFrom`, `defaultTo`,
   `requireStart`, `requireEnd`).
-- Both pickers take `min`, `max`, `disabledWeekdays`, `isDateBlocked` (e.g. public holidays), `disabled`, `locale`
+- Both pickers take `min`, `max`, `disabledWeekdays`, `isDateBlocked` (other days that can't be picked), `isHoliday` (public holidays: red on a red background),
+  `disabled`, `locale`
   (`en` / `nb`), `wide`, `className` (extra classes) and `fieldClassName` (replaces the field's default look, to match
-  the inputs around it, e.g. on the public website). The calendar opens upwards by itself when there's no room below.
+  the inputs around it, e.g. on the public website). The calendar opens upwards by itself when there's no room below. Days that can't be picked are greyed out, with no
+  hover and no hand cursor.
 - `CalendarDayGrid` and the date helpers in `calendar.ts` (`parseIsoDate`, `toIsoDate`, …).
 
 ## Install in an Otman app
 
 1. Install a pinned version:
    ```
-   npm install github:itworkotman-design/otman-ui#v0.3.0
+   npm install github:itworkotman-design/otman-ui#v0.4.0
    ```
 2. `next.config.ts`: compile it like the app's own code:
    ```ts
@@ -36,8 +38,8 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
 
 ## Changing a component
 
-1. Change it here, run `npm test` and `npm run typecheck`, and bump `version` in `package.json`. The owner commits,
-   tags (`git tag v<version>`) and pushes the commit and the tag.
+1. Change it here, run `npm test` and `npm run typecheck`, bump `version` in `package.json`, commit, tag
+   (`git tag v<version>`), and push the commit and the tag.
 2. Then in each Otman repo: `npm install github:itworkotman-design/otman-ui#v<version>` and check the app.
 
 Each repo stays on its version until it's updated, so a change can't break a live app untested.

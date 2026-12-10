@@ -27,8 +27,10 @@ export type DateRangePickerProps = {
   openEnd?: boolean;
   /** Shows "Clear" in the calendar, for ranges that may be empty. */
   clearable?: boolean;
-  /** Any other day that can't be picked, e.g. public holidays. */
+  /** Any other day that can't be picked (shown greyed out). */
   isDateBlocked?: (iso: string) => boolean;
+  /** Public holidays ("red days"): can't be picked, shown red on a red background. */
+  isHoliday?: (iso: string) => boolean;
   disabled?: boolean;
   /** Extra classes for the trigger button. */
   className?: string;
@@ -64,6 +66,7 @@ export function DateRangePicker({
   openEnd,
   clearable,
   isDateBlocked,
+  isHoliday,
   disabled,
   className = "",
   fieldClassName,
@@ -171,6 +174,7 @@ export function DateRangePicker({
                   max={max}
                   disabledWeekdays={disabledWeekdays}
                   isDateBlocked={isDateBlocked}
+                  isHoliday={isHoliday}
                   locale={locale}
                 />
               </div>

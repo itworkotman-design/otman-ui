@@ -21,8 +21,10 @@ export type DatePickerProps = {
   openMonth?: string | null;
   /** Shows "Clear" in the calendar, for dates that may be empty. */
   clearable?: boolean;
-  /** Any other day that can't be picked, e.g. public holidays. */
+  /** Any other day that can't be picked (shown greyed out). */
   isDateBlocked?: (iso: string) => boolean;
+  /** Public holidays ("red days"): can't be picked, shown red on a red background. */
+  isHoliday?: (iso: string) => boolean;
   disabled?: boolean;
   /** Extra classes for the trigger button. */
   className?: string;
@@ -53,6 +55,7 @@ export function DatePicker({
   clearable,
   openMonth,
   isDateBlocked,
+  isHoliday,
   disabled,
   className = "",
   fieldClassName,
@@ -73,7 +76,7 @@ export function DatePicker({
   };
 
   const today = toIsoDate(new Date());
-  const todayAllowed = !isCalendarDayDisabled(today, { min, max, disabledWeekdays, isDateBlocked });
+  const todayAllowed = !isCalendarDayDisabled(today, { min, max, disabledWeekdays, isDateBlocked, isHoliday });
 
   const select = (iso: string) => {
     onChange(iso);
@@ -119,7 +122,7 @@ export function DatePicker({
             </button>
           </div>
 
-          <CalendarDayGrid month={visibleMonth} value={value} onSelect={select} min={min} max={max} disabledWeekdays={disabledWeekdays} isDateBlocked={isDateBlocked} locale={locale} />
+          <CalendarDayGrid month={visibleMonth} value={value} onSelect={select} min={min} max={max} disabledWeekdays={disabledWeekdays} isDateBlocked={isDateBlocked} isHoliday={isHoliday} locale={locale} />
 
           <div className="mt-2 flex items-center justify-between border-t border-black/5 pt-2 text-sm">
             {clearable && value ? (
