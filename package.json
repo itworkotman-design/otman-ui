@@ -1,6 +1,6 @@
 {
   "name": "@otman/ui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shared Otman UI components (Next.js + Tailwind v4), installed from GitHub.",
   "private": true,
   "type": "module",

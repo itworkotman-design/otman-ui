@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CalendarDayGrid } from "./CalendarDayGrid";
-import { addMonths, getMonthLabel, parseIsoDate, pickerStartMonth, toIsoDate, type CalendarLocale } from "./calendar";
+import { addMonths, getMonthLabel, isCalendarDayDisabled, parseIsoDate, pickerStartMonth, toIsoDate, type CalendarLocale } from "./calendar";
 
 export type DatePickerProps = {
   /** Put on the trigger button, so scroll/focus-to-field works. */
@@ -119,6 +119,9 @@ export function DatePicker({
     setOpen((current) => !current);
   };
 
+  const today = toIsoDate(new Date());
+  const todayAllowed = !isCalendarDayDisabled(today, { min, max, disabledWeekdays });
+
   const select = (iso: string) => {
     onChange(iso);
     setOpen(false);
@@ -172,9 +175,12 @@ export function DatePicker({
             ) : (
               <span />
             )}
-            <button type="button" onClick={() => select(toIsoDate(new Date()))} className="text-logoblue hover:underline">
-              {t.today}
-            </button>
+            {/* Only when today may be picked (min, max, disabledWeekdays), so it can't get round them. */}
+            {todayAllowed ? (
+              <button type="button" onClick={() => select(today)} className="text-logoblue hover:underline">
+                {t.today}
+              </button>
+            ) : null}
           </div>
         </div>
       ) : null}
