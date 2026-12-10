@@ -36,7 +36,8 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
 
 ## Changing a component
 
-1. Change it here, bump `version` in `package.json`, commit, and tag: `git tag v0.1.1 && git push --follow-tags`.
-2. In each Otman repo: `npm install github:itworkotman-design/otman-ui#v0.3.0`, check the app, and commit the lockfile.
+1. Change it here, run `npm test` and `npm run typecheck`, and bump `version` in `package.json`. The owner commits,
+   tags (`git tag v<version>`) and pushes the commit and the tag.
+2. Then in each Otman repo: `npm install github:itworkotman-design/otman-ui#v<version>` and check the app.
 
 Each repo stays on its version until it's updated, so a change can't break a live app untested.
