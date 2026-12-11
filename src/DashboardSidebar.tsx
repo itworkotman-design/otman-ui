@@ -64,9 +64,13 @@ export type DashboardSidebarProps = {
 const TEXT_LANDSCAPE = "[@media(orientation:landscape)_and_(max-height:800px)_and_(min-width:900px)]:text-[clamp(0.2rem,1.6vh,1rem)]!";
 const PADDING_LANDSCAPE = "[@media(orientation:landscape)_and_(max-height:800px)_and_(min-width:900px)]:py-1!";
 
+// OTman's fonts (its globals.css: Inter for headings, Geist first for links and buttons), set here so the sidebar
+// looks the same in apps whose base styles differ. Neither is loaded as a web font: each shows where it's installed.
+const HEADING_FONT = "font-[family-name:Inter,system-ui,-apple-system,'Segoe_UI',Roboto,Arial,sans-serif]";
+const LINK_FONT = "font-[family-name:geist,Inter,system-ui,-apple-system,'Segoe_UI',Roboto,Arial,sans-serif]";
+
 /** The look of every sidebar row, for an app's footer buttons. */
-export const sidebarLinkBaseClass =
-  "flex w-full text-base md:text-sm font-[500] px-2 py-3 md:py-2.5 rounded-lg mb-2 transition-colors text-textColorSecond text-left";
+export const sidebarLinkBaseClass = `flex w-full text-base md:text-sm font-[500] ${LINK_FONT} px-2 py-3 md:py-2.5 rounded-lg mb-2 transition-colors text-textColorSecond text-left`;
 
 /** For a footer row's inner text, so it shrinks on short landscape screens like the links. */
 export const sidebarLandscapeTextClass = TEXT_LANDSCAPE;
@@ -243,7 +247,7 @@ export function DashboardSidebar({
           <div className={`mt-6 flex  border-lineSecondary px-2 py-1 pb-4 ${PADDING_LANDSCAPE}`}>
             <div className="mx-auto flex min-h-8 max-w-full flex-wrap items-center justify-center gap-2 text-center">
               {user?.logoUrl ? <img src={user.logoUrl} alt={`${user.name} logo`} className="h-8 w-8 shrink-0 object-contain" /> : null}
-              <h1 className={`wrap-break-word font-medium text-logoblue ${TEXT_LANDSCAPE}`} style={user?.color ? { color: user.color } : undefined}>
+              <h1 className={`wrap-break-word text-base font-medium text-logoblue ${HEADING_FONT} ${TEXT_LANDSCAPE}`} style={user?.color ? { color: user.color } : undefined}>
                 {user?.name ?? ""}
               </h1>
             </div>
@@ -252,7 +256,7 @@ export function DashboardSidebar({
           {(nav ?? []).map((section) => (
             <Fragment key={section.id}>
               <h1
-                className={`flex items-center gap-2 text-left mt-6 border-b border-lineSecondary px-2 py-1 text-sm font-semibold text-textColorSecond ${TEXT_LANDSCAPE} ${PADDING_LANDSCAPE}`}
+                className={`flex items-center gap-2 text-left mt-6 border-b border-lineSecondary px-2 py-1 text-sm font-semibold text-textColorSecond ${HEADING_FONT} ${TEXT_LANDSCAPE} ${PADDING_LANDSCAPE}`}
               >
                 {section.icon && <Icon name={section.icon} className="h-4 w-4 shrink-0" />}
                 {section.title}

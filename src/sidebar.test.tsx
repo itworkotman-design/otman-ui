@@ -75,6 +75,16 @@ describe("DashboardSidebar", () => {
     expect(link("Create order").getAttribute("href")).toBe("/dashboard/booking/create");
   });
 
+  it("sets its own text size and fonts (Otman's), so it looks the same whatever the app's base styles are", () => {
+    sidebar();
+    const name = screen.getByRole("heading", { name: "Ola" });
+    expect(name.className).toContain("text-base");
+    expect(name.className).toContain("font-[family-name:Inter");
+    expect(screen.getByRole("heading", { name: "General" }).className).toContain("font-[family-name:Inter");
+    expect(link("Home").className).toContain("font-[family-name:geist,Inter");
+    expect(screen.getByRole("button", { name: /All orders/ }).className).toContain("font-[family-name:geist,Inter");
+  });
+
   it("marks the page you're on, matching exact links exactly and the rest by path", () => {
     sidebar({ pathname: "/dashboard/users/42" });
     expect(link("User management").className).toContain("bg-linePrimary text-textcolor");
