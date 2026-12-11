@@ -22,6 +22,14 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
   under `toName`.
 - `MonthPicker`: ‹ Oct 2026 ›, with the arrows stepping a month and the middle opening the year's months. Controlled
   (`value` "YYYY-MM", `onChange`), so the app decides what a pick does (e.g. `router.push` to that month).
+- `DashboardSidebar`: the Otman dashboard's left sidebar (logo, the person, section titles, links, folding groups such
+  as "All orders", the phone menu). It only draws; which links a person sees comes from OTman (`buildSidebarNav`, served
+  to other apps at `GET /api/dashboard/sidebar`), so every app inside the dashboard shows the same menu. Props: `nav`
+  (`null` while loading), `app` (links with the same `app` use `renderLink`, e.g. next/link; other apps' links and
+  `newTab` links are plain `<a>`, a full page load), `pathname` (full path, basePath included), `user`, `footer` (the
+  app's own buttons; `sidebarLinkBaseClass` gives them the row look).
+- `DashboardFrame`: the dashboard page frame (fixed desktop sidebar 300px / 50px rail, phone menu bar). `renderSidebar`
+  is called for both, with each one's open state, to pass on to `DashboardSidebar`.
 - `CalendarDayGrid` and the date helpers in `calendar.ts` (`parseIsoDate`, `toIsoDate`, weeks: `isoWeek`,
   `weekStartIso`, `weekFromText`…, months: `addMonthKey`, `monthKeyLabel`…). Server code imports the helpers from
   `@otman/ui/calendar`, which loads no React components.
@@ -30,7 +38,7 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
 
 1. Install a pinned version:
    ```
-   npm install github:itworkotman-design/otman-ui#v0.6.1
+   npm install github:itworkotman-design/otman-ui#v0.7.0
    ```
 2. `next.config.ts`: compile it like the app's own code:
    ```ts
@@ -38,7 +46,7 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
    ```
 3. `app/globals.css`, after `@import "tailwindcss";`, so Tailwind generates the components' classes:
    ```css
-   @source "../node_modules/@otman/ui/src"; /* @otman/ui v0.6.1: update with each version, or the dev server keeps the old classes */
+   @source "../node_modules/@otman/ui/src"; /* @otman/ui v0.7.0: update with each version, or the dev server keeps the old classes */
    ```
    The app's `@theme` must define Otman's colors: `logoblue`, `textcolor`, `textColorSecond`, `textColorThird`,
    `linePrimary`, `lineSecondary`.

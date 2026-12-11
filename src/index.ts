@@ -4,4 +4,19 @@ export { WeekPicker, WeekInput, weekLabel, type WeekPickerProps } from "./WeekPi
 export { MonthPicker, type MonthPickerProps } from "./MonthPicker";
 export { CalendarDayGrid } from "./CalendarDayGrid";
 export { RESTORE_VALUE } from "./shared";
+export {
+  DashboardSidebar,
+  isSidebarLinkActive,
+  sidebarLandscapeTextClass,
+  sidebarLinkBaseClass,
+  type DashboardSidebarProps,
+  type SidebarGroup,
+  type SidebarIcon,
+  type SidebarLink,
+  type SidebarNav,
+  type SidebarRenderLink,
+  type SidebarSection,
+  type SidebarUser,
+} from "./DashboardSidebar";
+export { DashboardFrame, type DashboardFrameProps, type SidebarPlacement } from "./DashboardFrame";
 export * from "./calendar";
