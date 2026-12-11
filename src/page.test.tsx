@@ -1,0 +1,123 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { BackLink, FORM_RESTORED, FormError, FormRestore, PageHeader, ReadField, RemoveRow, SectionWithAdd, Toast } from "./index";
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  sessionStorage.clear();
+});
+
+describe("PageHeader and BackLink", () => {
+  it("draws the back link with the app's own link component", () => {
+    render(
+      <PageHeader
+        title="Contract"
+        back={<BackLink href="/types" label="Worker types" renderLink={({ href, className, children }) => <a data-own href={href} className={className}>{children}</a>} />}
+      >
+        <button>Edit</button>
+      </PageHeader>,
+    );
+    const link = screen.getByRole("link", { name: "← Worker types" });
+    expect(link.getAttribute("href")).toBe("/types");
+    expect(link.hasAttribute("data-own")).toBe(true);
+    expect(screen.getByRole("heading", { level: 1, name: "Contract" })).toBeTruthy();
+  });
+});
+
+describe("FormError", () => {
+  it("shows nothing without an error", () => {
+    const { container } = render(<FormError />);
+    expect(container.textContent).toBe("");
+  });
+});
+
+describe("ReadField", () => {
+  it("keeps its box the same height when empty", () => {
+    render(<ReadField label="Phone" value="" />);
+    expect(screen.getByText("Phone").nextElementSibling?.textContent).toBe(" ");
+  });
+});
+
+describe("RemoveRow", () => {
+  it("hides its row at once and marks it for deletion on save", () => {
+    const { container } = render(
+      <ul>
+        <li>
+          <input name="name" required defaultValue="Worker" />
+          <RemoveRow name="remove_1" />
+        </li>
+      </ul>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    expect(container.querySelector("li")?.hidden).toBe(true);
+    expect((container.querySelector('input[name="remove_1"]') as HTMLInputElement).value).toBe("on");
+    expect((container.querySelector('input[name="name"]') as HTMLInputElement).required).toBe(false);
+  });
+});
+
+describe("SectionWithAdd", () => {
+  it("opens its panel with the add button and closes it again", () => {
+    render(
+      <SectionWithAdd title="Worker types" add="Add type" panel={<p>panel</p>}>
+        <p>list</p>
+      </SectionWithAdd>,
+    );
+    expect(screen.getByText("panel").parentElement?.hidden).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Add type" }));
+    expect(screen.getByText("panel").parentElement?.hidden).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.getByText("panel").parentElement?.hidden).toBe(true);
+  });
+
+  it("opens when a failed save puts its form back", () => {
+    render(<SectionWithAdd title="Worker types" add="Add type" panel={<form aria-label="add"><input name="name" /></form>} />);
+    act(() => {
+      screen.getByRole("form", { name: "add", hidden: true }).dispatchEvent(new Event(FORM_RESTORED, { bubbles: true }));
+    });
+    expect(screen.getByRole("button", { name: "Close" })).toBeTruthy();
+  });
+});
+
+describe("Toast", () => {
+  it("shows the message without moving in, then goes, and takes its parameter out of the address", () => {
+    vi.useFakeTimers();
+    window.history.replaceState(null, "", "/types?saved=1&x=2");
+    render(<Toast message="Saved" clearParam="saved" />);
+    const toast = screen.getByRole("status");
+    expect(toast.textContent).toBe("Saved");
+    expect(toast.className).not.toMatch(/transition|translate/);
+    expect(window.location.search).toBe("?x=2");
+    act(() => vi.advanceTimersByTime(2600));
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+});
+
+describe("FormRestore", () => {
+  it("puts back what was typed when the next page shows an error", async () => {
+    const { rerender } = render(
+      <>
+        <FormRestore pathname="/types" search="" />
+        <form aria-label="add" onSubmit={() => {}}>
+          <input aria-label="Name" name="name" defaultValue="" />
+        </form>
+      </>,
+    );
+    const name = screen.getByLabelText("Name") as HTMLInputElement;
+    name.value = "Installer";
+    fireEvent.submit(screen.getByRole("form", { name: "add" }));
+    name.value = "";
+
+    rerender(
+      <>
+        <FormRestore pathname="/types" search="error=Name+is+taken" />
+        <form aria-label="add">
+          <input aria-label="Name" name="name" defaultValue="" />
+        </form>
+      </>,
+    );
+    await act(() => new Promise((r) => setTimeout(r, 30)));
+    expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("Installer");
+  });
+});
