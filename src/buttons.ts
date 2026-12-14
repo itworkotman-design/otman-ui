@@ -14,5 +14,9 @@ export const buttonClass = `${pill} ${solid}`;
 export const ghostButtonClass = `${pill} ${ghost}`;
 export const bigButtonClass = `${big} ${solid}`;
 export const bigGhostButtonClass = `${big} ${ghost}`;
+const round = `inline-flex h-10 w-10 shrink-0 [&_svg]:h-5 [&_svg]:w-5 cursor-pointer items-center justify-center rounded-full ${shadow} md:h-9 md:w-9`;
+/** A button that is only an icon (IconButton), as the page's main button or a secondary one. */
+export const iconButtonClass = `${round} ${solid}`;
+export const ghostIconButtonClass = `${round} ${ghost}`;
 /** A dangerous action: red text that underlines on hover, never a red button. */
 export const dangerButtonClass = "cursor-pointer text-sm text-red-600 hover:underline";

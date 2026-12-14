@@ -31,7 +31,7 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
 - `DashboardFrame`: the dashboard page frame (fixed desktop sidebar 300px / 50px rail, phone menu bar). `renderSidebar`
   is called for both, with each one's open state, to pass on to `DashboardSidebar`.
 - **Editing a page** (`SectionsForm`, `EditableSection`, `EditPageButton`, `SectionsSaveBar`, `useEditing`,
-  `useFormDirty`): pages open read-only, one Edit button opens every section's fields in one form, and a bar fixed at
+  `useFormDirty`): pages open read-only, one Edit button (a pencil) opens every section's fields in one form, and a bar fixed at
   the bottom shows Done until something changed, then Save and Cancel. Pass the page's query string as `search`
   (`useSearchParams().toString()`): `?edit` opens the fields, `?saved` closes them. `onClose` is for a new record's page
   (Done/Cancel leave it). The bar starts right of `DashboardFrame`'s sidebar; `innerClassName` lines its buttons up with
@@ -39,10 +39,13 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
 - `FormRestore` (once in the layout, with `pathname` and `search`): a save that fails redirects back with `?error=…`,
   and FormRestore puts back what was typed. `SectionWithAdd` opens its panel again (`FORM_RESTORED`).
 - **Page pieces**: `PageHeader` (title, `back`, actions), `BackLink` (`renderLink` for the app's own links, e.g.
-  next/link), `Section`, `SectionWithAdd` (an add button that opens a panel above the list), `FormError`, `Empty`,
+  next/link), `Section`, `SectionWithAdd` (an add button that opens a panel above the list), `IconButton` (an action as its icon, with
+  its name as `label`: tooltip and screen readers), `FormError`, `Empty`,
   `ReadBox` / `ReadField` (a value in a box the size of an input), `RemoveRow` (a row's bin: hides it, deleted on
-  Save), `Toast` (e.g. "Saved", with `clearParam`), icons (`TrashIcon`, `PlusIcon`, `CheckIcon`, `AddLabel`) and button
-  classes (`buttonClass`, `ghostButtonClass`, `bigButtonClass`, `bigGhostButtonClass`, `dangerButtonClass`).
+  Save), `Toast` (e.g. "Saved", with `clearParam`), icons (`TrashIcon`, `PlusIcon`, `CheckIcon`, `PencilIcon`, `CloseIcon`,
+  `UndoIcon`, `SendIcon`, `AddLabel`) and button
+  classes (`buttonClass`, `ghostButtonClass`, `bigButtonClass`, `bigGhostButtonClass`, `iconButtonClass`,
+  `ghostIconButtonClass`, `dangerButtonClass`).
 - `CalendarDayGrid` and the date helpers in `calendar.ts` (`parseIsoDate`, `toIsoDate`, weeks: `isoWeek`,
   `weekStartIso`, `weekFromText`…, months: `addMonthKey`, `monthKeyLabel`…). Server code imports the helpers from
   `@otman/ui/calendar`, which loads no React components.
@@ -51,7 +54,7 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
 
 1. Install a pinned version:
    ```
-   npm install github:itworkotman-design/otman-ui#v0.8.0
+   npm install github:itworkotman-design/otman-ui#v0.9.0
    ```
 2. `next.config.ts`: compile it like the app's own code:
    ```ts
@@ -59,7 +62,7 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
    ```
 3. `app/globals.css`, after `@import "tailwindcss";`, so Tailwind generates the components' classes:
    ```css
-   @source "../node_modules/@otman/ui/src"; /* @otman/ui v0.8.0: update with each version, or the dev server keeps the old classes */
+   @source "../node_modules/@otman/ui/src"; /* @otman/ui v0.9.0: update with each version, or the dev server keeps the old classes */
    ```
    The app's `@theme` must define Otman's colors: `logoblue`, `textcolor`, `textColorSecond`, `textColorThird`,
    `linePrimary`, `lineSecondary`.

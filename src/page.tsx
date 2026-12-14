@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { buttonClass, ghostButtonClass } from "./buttons";
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { buttonClass, ghostIconButtonClass, iconButtonClass } from "./buttons";
 import { FORM_RESTORED } from "./formRestore";
-import { AddLabel, CheckIcon, TrashIcon } from "./icons";
+import { AddLabel, CheckIcon, CloseIcon, TrashIcon } from "./icons";
 
 /** How an app draws a link to one of its own pages (e.g. with next/link), so the package needs no router. */
 export type RenderLink = (props: { href: string; className: string; children: ReactNode }) => ReactNode;
@@ -17,6 +17,24 @@ const plainLink: RenderLink = ({ href, className, children }) => (
 /** "← People": small and muted, above a page's heading. */
 export function BackLink({ href, label, renderLink = plainLink }: { href: string; label: string; renderLink?: RenderLink }) {
   return <>{renderLink({ href, className: "text-sm text-textColorThird hover:underline", children: `← ${label}` })}</>;
+}
+
+/**
+ * A button for an action that has an icon everyone knows (edit, close, undo, send…): only the icon, `children`, with
+ * `label` as its tooltip and its name for screen readers. `primary`: the page's main button, in solid blue.
+ */
+export function IconButton({
+  label,
+  primary = false,
+  type = "button",
+  children,
+  ...rest
+}: { label: string; primary?: boolean; children: ReactNode } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "title" | "aria-label" | "className">) {
+  return (
+    <button {...rest} type={type} title={label} aria-label={label} className={primary ? iconButtonClass : ghostIconButtonClass}>
+      {children}
+    </button>
+  );
 }
 
 /** A page's heading (h1), with `back` (a BackLink) above it and the page's actions (`children`) on its right. */
@@ -68,7 +86,7 @@ export function Section({
 
 /**
  * A Section with an add button at its top right: pressing it opens `panel` (e.g. a small form) above the section's
- * content, and pressing it again closes it. `tools` sit left of the button. The panel stays in the page while closed
+ * content, and the ✕ that takes its place closes it again. `tools` sit left of the button. The panel stays in the page while closed
  * (hidden), so a failed save can put its fields back and open it (FormRestore).
  */
 export function SectionWithAdd({
@@ -107,9 +125,15 @@ export function SectionWithAdd({
       aside={
         <>
           {tools}
-          <button type="button" onClick={() => setOpen(!open)} className={open ? ghostButtonClass : buttonClass} aria-expanded={open}>
-            {open ? "Close" : <AddLabel text={add} />}
-          </button>
+          {open ? (
+            <IconButton label="Close" onClick={() => setOpen(false)}>
+              <CloseIcon />
+            </IconButton>
+          ) : (
+            <button type="button" onClick={() => setOpen(true)} className={buttonClass}>
+              <AddLabel text={add} />
+            </button>
+          )}
         </>
       }
     >

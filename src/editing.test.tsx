@@ -20,7 +20,10 @@ describe("SectionsForm", () => {
     expect(screen.getByText("Kari")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Done" })).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    // A pencil: the name is only its tooltip and what screen readers say.
+    const edit = screen.getByRole("button", { name: "Edit" });
+    expect([edit.textContent, edit.title]).toEqual(["", "Edit"]);
+    fireEvent.click(edit);
     expect(screen.getByLabelText("Name")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
     expect(screen.getByRole("button", { name: "Done" })).toBeTruthy();

@@ -1,7 +1,9 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { bigButtonClass, bigGhostButtonClass, buttonClass } from "./buttons";
+import { bigButtonClass, bigGhostButtonClass } from "./buttons";
+import { PencilIcon } from "./icons";
+import { IconButton } from "./page";
 
 // A page with one Edit button for the whole page (a person, a contract…): it opens every section's fields at once,
 // inside one form. A bar at the bottom of the screen shows Done until something has changed, then Save and Cancel.
@@ -134,14 +136,14 @@ export function useEditing(): boolean {
   return useEdit().editing;
 }
 
-/** The page's Edit button (in SectionsForm's `header`): opens every section; gone while editing (the bar has Done). */
+/** The page's Edit button, a pencil (in SectionsForm's `header`): opens every section; gone while editing (the bar has Done). */
 export function EditPageButton({ label = "Edit" }: { label?: string }) {
   const { editing, open } = useEdit();
   if (editing) return null;
   return (
-    <button type="button" className={buttonClass} onClick={open}>
-      {label}
-    </button>
+    <IconButton label={label} primary onClick={open}>
+      <PencilIcon />
+    </IconButton>
   );
 }
 

@@ -34,6 +34,7 @@ export {
   BackLink,
   Empty,
   FormError,
+  IconButton,
   PageHeader,
   ReadBox,
   ReadField,
@@ -43,5 +44,13 @@ export {
   Toast,
   type RenderLink,
 } from "./page";
-export { AddLabel, CheckIcon, PlusIcon, TrashIcon } from "./icons";
-export { bigButtonClass, bigGhostButtonClass, buttonClass, dangerButtonClass, ghostButtonClass } from "./buttons";
+export { AddLabel, CheckIcon, CloseIcon, PencilIcon, PlusIcon, SendIcon, TrashIcon, UndoIcon } from "./icons";
+export {
+  bigButtonClass,
+  bigGhostButtonClass,
+  buttonClass,
+  dangerButtonClass,
+  ghostButtonClass,
+  ghostIconButtonClass,
+  iconButtonClass,
+} from "./buttons";

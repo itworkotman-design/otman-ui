@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { BackLink, FORM_RESTORED, FormError, FormRestore, PageHeader, ReadField, RemoveRow, SectionWithAdd, Toast } from "./index";
+import { BackLink, FORM_RESTORED, FormError, FormRestore, IconButton, PageHeader, ReadField, RemoveRow, SectionWithAdd, Toast } from "./index";
 
 afterEach(() => {
   cleanup();
@@ -57,6 +57,21 @@ describe("RemoveRow", () => {
   });
 });
 
+describe("IconButton", () => {
+  it("is its icon, with the action's name as tooltip and for screen readers, and never submits unless asked to", () => {
+    const onClick = vi.fn();
+    render(
+      <IconButton label="Send again" onClick={onClick}>
+        <svg />
+      </IconButton>,
+    );
+    const button = screen.getByRole("button", { name: "Send again" }) as HTMLButtonElement;
+    expect([button.textContent, button.title, button.type]).toEqual(["", "Send again", "button"]);
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+});
+
 describe("SectionWithAdd", () => {
   it("opens its panel with the add button and closes it again", () => {
     render(
@@ -67,7 +82,9 @@ describe("SectionWithAdd", () => {
     expect(screen.getByText("panel").parentElement?.hidden).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Add type" }));
     expect(screen.getByText("panel").parentElement?.hidden).toBe(false);
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    const close = screen.getByRole("button", { name: "Close" });
+    expect(close.textContent).toBe("");
+    fireEvent.click(close);
     expect(screen.getByText("panel").parentElement?.hidden).toBe(true);
   });
 
