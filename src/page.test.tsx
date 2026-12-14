@@ -137,4 +137,27 @@ describe("FormRestore", () => {
     await act(() => new Promise((r) => setTimeout(r, 30)));
     expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("Installer");
   });
+
+  it("does so for a form with a server action, whose submit React stops to send it itself", async () => {
+    const page = (search: string) => (
+      <>
+        <FormRestore pathname="/types" search={search} />
+        <form aria-label="add" action={async () => {}}>
+          <input aria-label="Name" name="name" defaultValue="" />
+          <input aria-label="Password" name="password" type="password" />
+        </form>
+      </>
+    );
+    const { rerender } = render(page(""));
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Installer" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "secret" } });
+    await act(async () => void fireEvent.submit(screen.getByRole("form", { name: "add" })));
+    expect(JSON.stringify({ ...sessionStorage })).not.toContain("secret");
+    // React empties the form once its action is done.
+    expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("");
+
+    rerender(page("error=Name+is+taken"));
+    await act(() => new Promise((r) => setTimeout(r, 30)));
+    expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("Installer");
+  });
 });

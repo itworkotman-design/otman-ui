@@ -118,9 +118,9 @@ function apply(fields: Field[]) {
 export function FormRestore({ pathname, search }: { pathname: string; search: string }) {
   useEffect(() => {
     const onSubmit = (e: SubmitEvent) => {
-      if (e.target instanceof HTMLFormElement && !e.defaultPrevented) save(e.target);
+      if (e.target instanceof HTMLFormElement) save(e.target);
     };
-    // Bubble phase: a form whose own handler stops the submit (e.g. the browser's checks failed) isn't saved.
+    // Also when the submit was prevented: React does that for every form with a server action, to send it itself.
     document.addEventListener("submit", onSubmit);
     return () => document.removeEventListener("submit", onSubmit);
   }, []);
