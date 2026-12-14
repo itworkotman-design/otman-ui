@@ -46,6 +46,10 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
   `UndoIcon`, `SendIcon`, `AddLabel`) and button
   classes (`buttonClass`, `ghostButtonClass`, `bigButtonClass`, `bigGhostButtonClass`, `iconButtonClass`,
   `ghostIconButtonClass`, `dangerButtonClass`).
+- **Lists** (the list and what its filters do are the app's): `SortTh` (a sortable header: `onSort`, or `href` with
+  `renderLink`; `implied` for the default order, which shows no arrow), `SearchInput` (magnifying glass, named by `label`;
+  Enter never submits a form around it), `FilterPills` (one filter's choices with their counts) and `StatusTag` (a row's
+  status), both with a `tone`: amber needs attention, sky under way, emerald done.
 - `CalendarDayGrid` and the date helpers in `calendar.ts` (`parseIsoDate`, `toIsoDate`, weeks: `isoWeek`,
   `weekStartIso`, `weekFromText`…, months: `addMonthKey`, `monthKeyLabel`…). Server code imports the helpers from
   `@otman/ui/calendar`, which loads no React components.
@@ -54,7 +58,7 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
 
 1. Install a pinned version:
    ```
-   npm install github:itworkotman-design/otman-ui#v0.9.1
+   npm install github:itworkotman-design/otman-ui#v0.10.0
    ```
 2. `next.config.ts`: compile it like the app's own code:
    ```ts
@@ -62,7 +66,7 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
    ```
 3. `app/globals.css`, after `@import "tailwindcss";`, so Tailwind generates the components' classes:
    ```css
-   @source "../node_modules/@otman/ui/src"; /* @otman/ui v0.9.0: update with each version, or the dev server keeps the old classes */
+   @source "../node_modules/@otman/ui/src"; /* @otman/ui v0.10.0: update with each version, or the dev server keeps the old classes */
    ```
    The app's `@theme` must define Otman's colors: `logoblue`, `textcolor`, `textColorSecond`, `textColorThird`,
    `linePrimary`, `lineSecondary`.

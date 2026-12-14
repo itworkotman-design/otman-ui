@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { StrictMode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { BackLink, FORM_RESTORED, FormError, FormRestore, IconButton, PageHeader, ReadField, RemoveRow, SectionWithAdd, Toast } from "./index";
@@ -159,5 +160,29 @@ describe("FormRestore", () => {
     rerender(page("error=Name+is+taken"));
     await act(() => new Promise((r) => setTimeout(r, 30)));
     expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("Installer");
+  });
+
+  it("does so after a full page load too, once (React's StrictMode runs effects twice)", async () => {
+    const page = (search: string) => (
+      <StrictMode>
+        <FormRestore pathname="/types" search={search} />
+        <form aria-label="add" onSubmit={(e) => e.preventDefault()}>
+          <input aria-label="Name" name="name" defaultValue="" />
+        </form>
+      </StrictMode>
+    );
+    const { unmount } = render(page(""));
+    (screen.getByLabelText("Name") as HTMLInputElement).value = "Installer";
+    fireEvent.submit(screen.getByRole("form", { name: "add" }));
+    unmount();
+
+    const first = render(page("error=Name+is+taken"));
+    await act(() => new Promise((r) => setTimeout(r, 30)));
+    expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("Installer");
+    first.unmount();
+
+    render(page("error=Name+is+taken"));
+    await act(() => new Promise((r) => setTimeout(r, 30)));
+    expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("");
   });
 });

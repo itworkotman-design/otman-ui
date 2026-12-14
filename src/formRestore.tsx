@@ -52,14 +52,21 @@ function save(form: HTMLFormElement) {
   }
 }
 
-function take(): Saved | null {
+function read(): Saved | null {
   try {
     const raw = sessionStorage.getItem(KEY);
-    sessionStorage.removeItem(KEY);
     const saved = raw ? (JSON.parse(raw) as Saved) : null;
     return saved && Date.now() - saved.at < MAX_AGE_MS ? saved : null;
   } catch {
     return null;
+  }
+}
+
+function forget() {
+  try {
+    sessionStorage.removeItem(KEY);
+  } catch {
+    // Storage blocked: there's nothing kept.
   }
 }
 
@@ -127,11 +134,13 @@ export function FormRestore({ pathname, search }: { pathname: string; search: st
 
   useEffect(() => {
     if (!new URLSearchParams(search).has("error")) return;
-    const saved = take();
+    const saved = read();
     if (!saved) return;
     const names = saved.fields.map((f) => f.name);
     const timers = PASSES.map((ms) =>
       window.setTimeout(() => {
+        // Put back once. Not removed before this: in development React runs this effect, stops it, and runs it again.
+        forget();
         window.dispatchEvent(new CustomEvent(RESTORE_NAMES, { detail: names }));
         apply(saved.fields);
       }, ms),
