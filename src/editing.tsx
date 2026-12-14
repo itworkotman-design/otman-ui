@@ -185,12 +185,15 @@ export function EditableSection({
   );
 }
 
+const SAVE_BAR_LABELS = { save: "Save", cancel: "Cancel", done: "Done" };
+
 /**
  * The bar fixed to the bottom of the screen while editing: Done until something has changed, then Save and Cancel. It
  * starts right of the dashboard sidebar (DashboardFrame's --sidebar-width), and the page gets room at the bottom so
  * nothing hides under it. `innerClassName`: the row of buttons, e.g. the app's page width so their edges line up.
+ * `labels`: the buttons' words, for a page in another language.
  */
-export function SectionsSaveBar({ innerClassName = "px-4" }: { innerClassName?: string }) {
+export function SectionsSaveBar({ innerClassName = "px-4", labels = SAVE_BAR_LABELS }: { innerClassName?: string; labels?: typeof SAVE_BAR_LABELS }) {
   const { editing, close, dirty } = useEdit();
   const bar = useRef<HTMLDivElement>(null);
 
@@ -218,14 +221,14 @@ export function SectionsSaveBar({ innerClassName = "px-4" }: { innerClassName?: 
       <div className={`flex flex-wrap items-center gap-3 py-3 ${innerClassName}`}>
         {dirty ? (
           <>
-            <button className={bigButtonClass}>Save</button>
+            <button className={bigButtonClass}>{labels.save}</button>
             <button type="button" className={bigGhostButtonClass} onClick={close}>
-              Cancel
+              {labels.cancel}
             </button>
           </>
         ) : (
           <button type="button" className={bigGhostButtonClass} onClick={close}>
-            Done
+            {labels.done}
           </button>
         )}
       </div>

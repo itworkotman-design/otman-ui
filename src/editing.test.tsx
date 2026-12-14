@@ -40,6 +40,20 @@ describe("SectionsForm", () => {
     expect(bar.textContent).toBe("SaveCancel");
   });
 
+  it("says its buttons in another language when given the words", async () => {
+    render(
+      <SectionsForm action={() => {}} initialOpen={["person"]}>
+        <EditableSection id="person" view={null} fields={<input aria-label="Navn" name="name" defaultValue="Kari" />} />
+        <SectionsSaveBar labels={{ save: "Lagre", cancel: "Avbryt", done: "Ferdig" }} />
+      </SectionsForm>,
+    );
+    const done = screen.getByRole("button", { name: "Ferdig" });
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+    fireEvent.input(screen.getByLabelText("Navn"), { target: { value: "Ola" } });
+    await waitFor(() => expect(screen.getByRole("button", { name: "Avbryt" }).parentElement!.textContent).toBe("LagreAvbryt"));
+    expect(done.isConnected).toBe(false);
+  });
+
   it("Cancel closes the fields again", async () => {
     render(<Page initialOpen={["person"]} />);
     await act(() => new Promise((r) => setTimeout(r, 50)));
