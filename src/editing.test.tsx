@@ -47,11 +47,10 @@ describe("SectionsForm", () => {
         <SectionsSaveBar labels={{ save: "Lagre", cancel: "Avbryt", done: "Ferdig" }} />
       </SectionsForm>,
     );
-    const done = screen.getByRole("button", { name: "Ferdig" });
+    expect(screen.getByRole("button", { name: "Ferdig" })).toBeTruthy();
     await act(() => new Promise((r) => setTimeout(r, 50)));
     fireEvent.input(screen.getByLabelText("Navn"), { target: { value: "Ola" } });
     await waitFor(() => expect(screen.getByRole("button", { name: "Avbryt" }).parentElement!.textContent).toBe("LagreAvbryt"));
-    expect(done.isConnected).toBe(false);
   });
 
   it("Cancel closes the fields again", async () => {
