@@ -39,7 +39,7 @@ installs it from here. Design rules live in the `ui-system` skill (`brands/otman
 - `FormRestore` (once in the layout, with `pathname` and `search`): a save that fails redirects back with `?error=…`,
   and FormRestore puts back what was typed. `SectionWithAdd` opens its panel again (`FORM_RESTORED`).
 - **Page pieces**: `PageHeader` (title, `back`, actions), `BackLink` (`renderLink` for the app's own links, e.g.
-  next/link), `Section`, `SectionWithAdd` (an add button that opens a panel above the list), `IconButton` (an action as its icon, with
+  next/link), `Section`, `SectionWithAdd` (an add button that opens a panel above the list; `onClose` hears its ✕, to forget a failed save's error), `IconButton` (an action as its icon, with
   its name as `label`: tooltip and screen readers), `FormError`, `Empty`,
   `ReadBox` / `ReadField` (a value in a box the size of an input), `RemoveRow` (a row's bin: hides it, deleted on
   Save), `Toast` (e.g. "Saved", with `clearParam`), icons (`TrashIcon`, `PlusIcon`, `CheckIcon`, `PencilIcon`, `CloseIcon`,

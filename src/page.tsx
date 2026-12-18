@@ -87,13 +87,15 @@ export function Section({
 /**
  * A Section with an add button at its top right: pressing it opens `panel` (e.g. a small form) above the section's
  * content, and the ✕ that takes its place closes it again. `tools` sit left of the button. The panel stays in the page while closed
- * (hidden), so a failed save can put its fields back and open it (FormRestore).
+ * (hidden), so a failed save can put its fields back and open it (FormRestore). `onClose`: the ✕ was pressed, so the page
+ * can forget what the panel showed (a failed save's error, which would otherwise be there when it's opened again).
  */
 export function SectionWithAdd({
   title,
   add,
   panel,
   defaultOpen = false,
+  onClose,
   tools,
   page,
   back,
@@ -103,6 +105,7 @@ export function SectionWithAdd({
   add: string;
   panel: ReactNode;
   defaultOpen?: boolean;
+  onClose?: () => void;
   tools?: ReactNode;
   page?: boolean;
   back?: ReactNode;
@@ -126,7 +129,13 @@ export function SectionWithAdd({
         <>
           {tools}
           {open ? (
-            <IconButton label="Close" onClick={() => setOpen(false)}>
+            <IconButton
+              label="Close"
+              onClick={() => {
+                setOpen(false);
+                onClose?.();
+              }}
+            >
               <CloseIcon />
             </IconButton>
           ) : (

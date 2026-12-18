@@ -89,6 +89,15 @@ describe("SectionWithAdd", () => {
     expect(screen.getByText("panel").parentElement?.hidden).toBe(true);
   });
 
+  it("tells the page when its panel is closed, so the page can forget what the panel showed (a failed save's error)", () => {
+    const onClose = vi.fn();
+    render(<SectionWithAdd title="Worker types" add="Add type" panel={<p>panel</p>} defaultOpen onClose={onClose} />);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("panel").parentElement?.hidden).toBe(true);
+  });
+
   it("opens when a failed save puts its form back", () => {
     render(<SectionWithAdd title="Worker types" add="Add type" panel={<form aria-label="add"><input name="name" /></form>} />);
     act(() => {
